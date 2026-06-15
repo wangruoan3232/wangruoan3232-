@@ -3,8 +3,8 @@ import OpenAI from 'openai';
 
 function getClient() {
   return new OpenAI({
-    apiKey: process.env.SILICONFLOW_API_KEY ?? 'placeholder',
-    baseURL: 'https://api.siliconflow.cn/v1',
+    apiKey: process.env.GROQ_API_KEY ?? 'placeholder',
+    baseURL: 'https://api.groq.com/openai/v1',
   });
 }
 
@@ -34,7 +34,7 @@ ${question ? `5. 针对这个具体问题给出解读：${question}` : '5. 给�
 请以温暖、真诚的占卜师口吻来回应，就像面对面交流一样。全程中文，300-500字。`;
 
     const message = await getClient().chat.completions.create({
-      model: 'Pro/Qwen/Qwen2.5-VL-7B-Instruct',
+      model: 'llama-3.2-11b-vision-preview',
       messages: [
         {
           role: 'user',

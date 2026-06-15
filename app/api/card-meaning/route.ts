@@ -3,8 +3,8 @@ import OpenAI from 'openai';
 
 function getClient() {
   return new OpenAI({
-    apiKey: process.env.SILICONFLOW_API_KEY ?? 'placeholder',
-    baseURL: 'https://api.siliconflow.cn/v1',
+    apiKey: process.env.GROQ_API_KEY ?? 'placeholder',
+    baseURL: 'https://api.groq.com/openai/v1',
   });
 }
 
@@ -31,7 +31,7 @@ ${question ? '5. 结合来访者的问题给出更有针对性的解读' : ''}
 全程中文，字数在300-500字，语气温暖自然，不要用标题和编号。`;
 
     const message = await getClient().chat.completions.create({
-      model: 'deepseek-ai/DeepSeek-V3',
+      model: 'llama-3.3-70b-versatile',
       messages: [{ role: 'user', content: prompt }],
       max_tokens: 768,
     });

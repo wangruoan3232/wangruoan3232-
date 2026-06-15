@@ -3,8 +3,8 @@ import OpenAI from 'openai';
 
 function getClient() {
   return new OpenAI({
-    apiKey: process.env.SILICONFLOW_API_KEY ?? 'placeholder',
-    baseURL: 'https://api.siliconflow.cn/v1',
+    apiKey: process.env.GROQ_API_KEY ?? 'placeholder',
+    baseURL: 'https://api.groq.com/openai/v1',
   });
 }
 
@@ -51,7 +51,7 @@ ${cardDescriptions}
 另外，请在回答最后另起一行，以"主题标签："开头，用3-5个词概括这次咨询的核心主题，例如：主题标签：感情迷茫、自我寻找、勇气抉择`;
 
     const message = await getClient().chat.completions.create({
-      model: 'deepseek-ai/DeepSeek-V3',
+      model: 'llama-3.3-70b-versatile',
       messages: [{ role: 'user', content: prompt }],
       max_tokens: 1024,
     });
