@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import OpenAI from 'openai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+function getClient() {
+  return new OpenAI({
+    apiKey: process.env.SILICONFLOW_API_KEY ?? 'placeholder',
+    baseURL: 'https://api.siliconflow.cn/v1',
+  });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,10 +30,13 @@ ${question ? '5. 结合来访者的问题给出更有针对性的解读' : ''}
 
 全程中文，字数在300-500字，语气温暖自然，不要用标题和编号。`;
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const message = await getClient().chat.completions.create({
+      model: 'deepseek-ai/DeepSeek-V3',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 768,
+    });
 
+    const text = message.choices[0].message.content ?? '';
     return NextResponse.json({ meaning: text });
   } catch (err) {
     console.error(err);

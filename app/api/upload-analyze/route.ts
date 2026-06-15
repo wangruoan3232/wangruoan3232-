@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import OpenAI from 'openai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+function getClient() {
+  return new OpenAI({
+    apiKey: process.env.SILICONFLOW_API_KEY ?? 'placeholder',
+    baseURL: 'https://api.siliconflow.cn/v1',
+  });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,13 +33,21 @@ ${question ? `5. 针对这个具体问题给出解读：${question}` : '5. 给�
 
 请以温暖、真诚的占卜师口吻来回应，就像面对面交流一样。全程中文，300-500字。`;
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent([
-      { inlineData: { data: base64, mimeType } },
-      prompt,
-    ]);
-    const text = result.response.text();
+    const message = await getClient().chat.completions.create({
+      model: 'Pro/Qwen/Qwen2.5-VL-7B-Instruct',
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } },
+            { type: 'text', text: prompt },
+          ],
+        },
+      ],
+      max_tokens: 1024,
+    });
 
+    const text = message.choices[0].message.content ?? '';
     return NextResponse.json({ analysis: text });
   } catch (err) {
     console.error(err);

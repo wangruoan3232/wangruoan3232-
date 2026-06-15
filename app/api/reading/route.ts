@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import OpenAI from 'openai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+function getClient() {
+  return new OpenAI({
+    apiKey: process.env.SILICONFLOW_API_KEY ?? 'placeholder',
+    baseURL: 'https://api.siliconflow.cn/v1',
+  });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -45,10 +50,13 @@ ${cardDescriptions}
 
 另外，请在回答最后另起一行，以"主题标签："开头，用3-5个词概括这次咨询的核心主题，例如：主题标签：感情迷茫、自我寻找、勇气抉择`;
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent(prompt);
-    const fullText = result.response.text();
+    const message = await getClient().chat.completions.create({
+      model: 'deepseek-ai/DeepSeek-V3',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 1024,
+    });
 
+    const fullText = message.choices[0].message.content ?? '';
     const themeMatch = fullText.match(/主题标签：(.+)$/m);
     const theme = themeMatch ? themeMatch[1].trim() : '人生探索';
     const interpretation = fullText.replace(/\n*主题标签：.+$/m, '').trim();
