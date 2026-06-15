@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,10 +18,7 @@ export async function POST(req: NextRequest) {
       history && history.length > 0
         ? `\n\n【来访者历史记录】\n${history
             .slice(0, 5)
-            .map(
-              (r: { theme: string; question: string }) =>
-                `- 主题：${r.theme} | 问题：${r.question}`
-            )
+            .map((r: { theme: string; question: string }) => `- 主题：${r.theme} | 问题：${r.question}`)
             .join('\n')}\n请在解读中结合这些历史，给出更有针对性的回应。`
         : '';
 
@@ -48,20 +45,13 @@ ${cardDescriptions}
 
 另外，请在回答最后另起一行，以"主题标签："开头，用3-5个词概括这次咨询的核心主题，例如：主题标签：感情迷茫、自我寻找、勇气抉择`;
 
-    const message = await client.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1024,
-      messages: [{ role: 'user', content: prompt }],
-    });
-
-    const fullText =
-      message.content[0].type === 'text' ? message.content[0].text : '';
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const result = await model.generateContent(prompt);
+    const fullText = result.response.text();
 
     const themeMatch = fullText.match(/主题标签：(.+)$/m);
     const theme = themeMatch ? themeMatch[1].trim() : '人生探索';
-    const interpretation = fullText
-      .replace(/\n*主题标签：.+$/m, '')
-      .trim();
+    const interpretation = fullText.replace(/\n*主题标签：.+$/m, '').trim();
 
     return NextResponse.json({ interpretation, theme });
   } catch (err) {
